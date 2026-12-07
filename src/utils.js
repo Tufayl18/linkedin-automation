@@ -74,8 +74,21 @@ export function saveEnv(updates) {
   fsSync.writeFileSync(ENV_FILE, lines.join('\n').trim() + '\n', 'utf-8');
 }
 
+export function resolvePostFolder(folderName) {
+  if (!folderName) return POSTS_DIR;
+  if (path.isAbsolute(folderName)) {
+    return path.resolve(folderName);
+  }
+  const cleaned = folderName
+    .replace(/\\/g, '/')
+    .replace(/^\.\//, '')
+    .replace(/^posts\//, '')
+    .replace(/\/+$/, '');
+  return path.join(POSTS_DIR, cleaned);
+}
+
 export function getPostMeta(folderName) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const metaPath = path.join(postFolder, 'meta.json');
   
   let meta = {
@@ -112,7 +125,7 @@ export function getPostMeta(folderName) {
 }
 
 export function savePostMeta(folderName, updates) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const metaPath = path.join(postFolder, 'meta.json');
   const current = getPostMeta(folderName);
   const merged = { ...current, ...updates };
@@ -124,7 +137,7 @@ export function savePostMeta(folderName, updates) {
 }
 
 export async function getPostDetails(folderName) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const meta = getPostMeta(folderName);
   const postPath = path.join(postFolder, 'post.md');
   const imagesDir = path.join(postFolder, 'images');

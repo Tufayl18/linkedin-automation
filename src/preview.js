@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
 import { exec } from 'node:child_process';
-import { POSTS_DIR, getPostDetails, loadEnv, colors } from './utils.js';
+import { resolvePostFolder, getPostDetails, loadEnv, colors } from './utils.js';
 
 const PREVIEW_PORT = 8081;
 
@@ -343,7 +343,7 @@ function generatePreviewHtml(folderName, postContent, imageList, authorName) {
 
 // Start temporary local preview server and open in browser
 export async function startPreviewServer(folderName) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const baseName = path.basename(postFolder);
   const postFile = path.join(postFolder, 'post.md');
   const imagesDir = path.join(postFolder, 'images');

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
-import { POSTS_DIR, colors } from './utils.js';
+import { resolvePostFolder, colors } from './utils.js';
 
 // Common generic AI buzzwords & bragging phrases to flag
 const FORBIDDEN_PHRASES = [
@@ -35,7 +35,7 @@ const GENERIC_IMAGE_NAMES = [
 ];
 
 export async function lintPost(folderName) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const baseName = path.basename(postFolder);
   const postFile = path.join(postFolder, 'post.md');
   const imagesDir = path.join(postFolder, 'images');

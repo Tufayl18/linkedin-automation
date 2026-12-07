@@ -14,6 +14,7 @@ import {
   getPostFolders,
   getPostDetails,
   getAllPostsDetails,
+  resolvePostFolder,
   savePostMeta,
   POSTS_DIR,
   colors
@@ -170,13 +171,15 @@ async function handlePublishFlow(targetInput) {
   }
 
   if (!target) {
-    // Check if there are ready posts
-    const readyPosts = posts.filter(p => p.status === 'READY');
-    if (readyPosts.length > 0) {
-      target = readyPosts[0].folderName;
-    } else {
-      target = posts[0].folderName;
-    }
+    const folders = posts.map(p => p.folderName);
+    target = await selectPostFolder(folders, 'publish');
+    if (!target) return;
+  }
+
+  const resolvedFolder = resolvePostFolder(target);
+  if (!fsSync.existsSync(resolvedFolder)) {
+    console.log(`\n${colors.red}[Error] Post folder '${target}' does not exist.${colors.reset}\n`);
+    return;
   }
 
   const postDetail = await getPostDetails(target);
@@ -230,8 +233,19 @@ async function selectPostFolder(folders, actionLabel) {
   }
   await renderDashboard();
   const num = await promptUser(`${colors.cyan}Enter post number to ${actionLabel} [1-${folders.length}] (default 1): ${colors.reset}`);
-  const idx = parseInt(num, 10) ? parseInt(num, 10) - 1 : 0;
-  return folders[idx] || folders[0];
+  if (!num) {
+    return folders[0];
+  }
+  if (!/^\d+$/.test(num)) {
+    console.log(`${colors.red}[Error] Invalid selection '${num}'. Enter a number between 1 and ${folders.length}.${colors.reset}\n`);
+    return null;
+  }
+  const idx = parseInt(num, 10) - 1;
+  if (idx < 0 || idx >= folders.length) {
+    console.log(`${colors.red}[Error] Selection ${num} is out of range (1-${folders.length}).${colors.reset}\n`);
+    return null;
+  }
+  return folders[idx];
 }
 
 async function main() {

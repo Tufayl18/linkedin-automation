@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
 import path from 'node:path';
-import { POSTS_DIR, getPostDetails, colors } from './utils.js';
+import { resolvePostFolder, getPostDetails, colors } from './utils.js';
 import { lintPost, printLintReport } from './linter.js';
 import { getFoldCutoff } from './preview.js';
 
 export async function reviewPost(folderName) {
-  const postFolder = path.isAbsolute(folderName) ? folderName : path.join(POSTS_DIR, folderName);
+  const postFolder = resolvePostFolder(folderName);
   const baseName = path.basename(postFolder);
 
   if (!fsSync.existsSync(postFolder)) {
